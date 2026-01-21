@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS categories (
 CREATE TABLE IF NOT EXISTS cards (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
-    acc_id INT NOT NULL,
+    account_id INT NOT NULL,
     card_number VARCHAR(16) NOT NULL UNIQUE,
     card_type ENUM('visa','mastercard') NOT NULL,
     pin_hash VARCHAR(255),
@@ -40,8 +40,9 @@ CREATE TABLE IF NOT EXISTS cards (
     status ENUM('active','frozen','deactivated') DEFAULT 'active',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (acc_id) REFERENCES accounts(account_id) ON DELETE CASCADE
+    FOREIGN KEY (account_id) REFERENCES accounts(account_id) ON DELETE CASCADE
 );
+
 
 -- Transactions
 CREATE TABLE IF NOT EXISTS transactions (
