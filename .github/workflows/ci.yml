@@ -1,4 +1,4 @@
-name: CI
+name: Node.js CI
 
 on:
   push:
@@ -6,7 +6,7 @@ on:
   pull_request:
 
 jobs:
-  backend-tests:
+  backend:
     runs-on: ubuntu-latest
 
     services:
@@ -18,14 +18,14 @@ jobs:
         ports:
           - 3306:3306
         options: >-
-          --health-cmd="mysqladmin ping -h localhost"
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
           --health-interval=10s
           --health-timeout=5s
-          --health-retries=5
+          --health-retries=10
 
     env:
       NODE_ENV: test
-      DB_HOST: mysql
+      DB_HOST: 127.0.0.1
       DB_USER: root
       DB_PASSWORD: root
       DB_NAME: data_bank_test
@@ -33,30 +33,35 @@ jobs:
       JWT_SECRET: testsecret
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repo
+        uses: actions/checkout@v4
 
       - name: Use Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: '20.x'
+          cache: npm
 
-      - name: Install backend dependencies
+      # ---------- BUILD ----------
+      - name: Install dependencies
         working-directory: backend
         run: npm ci
 
+      # ---------- TEST ----------
+      - name: Install MySQL client
+        run: sudo apt-get update && sudo apt-get install -y mysql-client
+
       - name: Wait for MySQL
         run: |
-          sudo apt-get install -y mysql-client
-          until mysql -h mysql -u root -proot -e "SELECT 1"; do
+          until mysql -h 127.0.0.1 -u root -proot -e "SELECT 1"; do
             echo "Waiting for MySQL..."
             sleep 3
           done
 
-      - name: Load schema
-        working-directory: backend
+      - name: Load database schema
         run: |
-          mysql -h mysql -u root -proot data_bank_test < ../kubernetes/schema.sql
+          mysql -h 127.0.0.1 -u root -proot data_bank_test < kubernetes/schema.sql
 
-      - name: Run backend tests
+      - name: Run tests
         working-directory: backend
         run: npm test
