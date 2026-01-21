@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: otel-collector
+  namespace: observability
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: otel-collector
+  template:
+    metadata:
+      labels:
+        app: otel-collector
+    spec:
+      containers:
+        - name: otel-collector
+          image: otel/opentelemetry-collector-contrib:0.94.0
+          args:
+            - "--config=/conf/otel.yaml"
+
+          env:
+            - name: ELASTIC_APM_SERVER_ENDPOINT
+              valueFrom:
+                secretKeyRef:
+                  name: elastic-otel
+                  key: ELASTIC_APM_SERVER_ENDPOINT
+
+            - name: ELASTIC_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: elastic-otel
+                  key: ELASTIC_API_KEY
+
+          ports:
+            - containerPort: 4317
+            - containerPort: 4318
+
+          volumeMounts:
+            - name: otel-config
+              mountPath: /conf
+
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "300m"
+              memory: "512Mi"
+
+      volumes:
+        - name: otel-config
+          configMap:
+            name: otel-config

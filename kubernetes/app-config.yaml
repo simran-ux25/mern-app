@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: banking-app
+data:
+  DB_HOST: mysql
+  DB_PORT: "3306"
+  MYSQL_DATABASE: data_bank

@@ -1,0 +1,16 @@
+# kind-cluster.yaml
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - containerPort: 80    # for ingress HTTP
+        hostPort: 8080
+        protocol: TCP
+      - containerPort: 443   # for ingress HTTPS (future)
+        hostPort: 8443
+        protocol: TCP
+  
+networking:
+  apiServerAddress: "127.0.0.1"
+  apiServerPort: 6443

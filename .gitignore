@@ -1,0 +1,73 @@
+##################################
+# Node / JavaScript (GLOBAL)
+##################################
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+##################################
+# Environment variables (SECRETS)
+##################################
+.env
+.env.*
+!.env.example
+
+##################################
+# Build outputs
+##################################
+# Frontend
+frontend/dist/
+frontend/build/
+
+# Backend
+backend/dist/
+backend/build/
+
+##################################
+# Test & coverage
+##################################
+coverage/
+.nyc_output/
+
+##################################
+# Logs
+##################################
+logs/
+*.log
+
+##################################
+# OS / Editor junk
+##################################
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+##################################
+# Docker
+##################################
+docker-compose.override.yml
+
+##################################
+# Kubernetes (SECRETS ONLY)
+##################################
+kubernetes/*secret*.yml
+kubernetes/*secret*.yaml
+
+##################################
+# Large binaries / vendor tools
+##################################
+*.exe
+*.tar.gz
+*.zip
+
+# Specifically for your OTEL case
+backend/otel/
+
+##################################
+# Database dumps
+##################################
+*.sql
+*.dump
