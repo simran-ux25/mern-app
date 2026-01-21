@@ -2,11 +2,11 @@ name: Node.js CI
 
 on:
   push:
-    branches: [main]
+    branches: [ main ]
   pull_request:
 
 jobs:
-  backend:
+  backend-tests:
     runs-on: ubuntu-latest
 
     services:
@@ -33,35 +33,37 @@ jobs:
       JWT_SECRET: testsecret
 
     steps:
-      - name: Checkout repo
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Use Node.js
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20.x'
-          cache: npm
+          node-version: 20
 
-      # ---------- BUILD ----------
-      - name: Install dependencies
+      - name: Install backend dependencies
         working-directory: backend
         run: npm ci
 
-      # ---------- TEST ----------
       - name: Install MySQL client
         run: sudo apt-get update && sudo apt-get install -y mysql-client
 
-      - name: Wait for MySQL
+      - name: Wait for MySQL to be ready
         run: |
           until mysql -h 127.0.0.1 -u root -proot -e "SELECT 1"; do
             echo "Waiting for MySQL..."
             sleep 3
           done
 
+      - name: Recreate test database
+        run: |
+          mysql -h 127.0.0.1 -u root -proot -e "DROP DATABASE IF EXISTS data_bank_test;"
+          mysql -h 127.0.0.1 -u root -proot -e "CREATE DATABASE data_bank_test;"
+
       - name: Load database schema
         run: |
-          mysql -h 127.0.0.1 -u root -proot data_bank_test < kubernetes/schema.sql
+          mysql -h 127.0.0.1 -u root -proot data_bank_test < $GITHUB_WORKSPACE/backend/schema.sql
 
-      - name: Run tests
+      - name: Run backend tests
         working-directory: backend
         run: npm test

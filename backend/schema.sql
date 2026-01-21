@@ -1,5 +1,8 @@
+-- Disable foreign key checks for safe re-runs
+SET FOREIGN_KEY_CHECKS = 0;
+
 -- Users
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(50) NOT NULL,
     email VARCHAR(100) NOT NULL UNIQUE,
@@ -8,7 +11,7 @@ CREATE TABLE users (
 );
 
 -- Accounts
-CREATE TABLE accounts (
+CREATE TABLE IF NOT EXISTS accounts (
     account_id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
     balance DECIMAL(12,2) DEFAULT 0.00,
@@ -19,13 +22,13 @@ CREATE TABLE accounts (
 );
 
 -- Categories
-CREATE TABLE categories (
+CREATE TABLE IF NOT EXISTS categories (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(50) NOT NULL
 );
 
 -- Cards
-CREATE TABLE cards (
+CREATE TABLE IF NOT EXISTS cards (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
     acc_id INT NOT NULL,
@@ -41,7 +44,7 @@ CREATE TABLE cards (
 );
 
 -- Transactions
-CREATE TABLE transactions (
+CREATE TABLE IF NOT EXISTS transactions (
     id INT AUTO_INCREMENT PRIMARY KEY,
     from_account INT,
     to_account INT,
@@ -55,7 +58,7 @@ CREATE TABLE transactions (
 );
 
 -- Scheduled Transfers
-CREATE TABLE scheduled_transfers (
+CREATE TABLE IF NOT EXISTS scheduled_transfers (
     id INT AUTO_INCREMENT PRIMARY KEY,
     from_account INT NOT NULL,
     to_account INT NOT NULL,
@@ -66,3 +69,6 @@ CREATE TABLE scheduled_transfers (
     FOREIGN KEY (from_account) REFERENCES accounts(account_id) ON DELETE CASCADE,
     FOREIGN KEY (to_account) REFERENCES accounts(account_id) ON DELETE CASCADE
 );
+
+-- Re-enable foreign key checks
+SET FOREIGN_KEY_CHECKS = 1;
