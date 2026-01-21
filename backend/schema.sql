@@ -1,0 +1,68 @@
+-- Users
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(50) NOT NULL,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    password VARCHAR(200) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Accounts
+CREATE TABLE accounts (
+    account_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    balance DECIMAL(12,2) DEFAULT 0.00,
+    account_type ENUM('savings','current') DEFAULT 'savings',
+    pin_hash VARCHAR(255),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- Categories
+CREATE TABLE categories (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(50) NOT NULL
+);
+
+-- Cards
+CREATE TABLE cards (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    acc_id INT NOT NULL,
+    card_number VARCHAR(16) NOT NULL UNIQUE,
+    card_type ENUM('visa','mastercard') NOT NULL,
+    pin_hash VARCHAR(255),
+    expiry_date DATE NOT NULL,
+    cvv VARCHAR(4) NOT NULL,
+    status ENUM('active','frozen','deactivated') DEFAULT 'active',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (acc_id) REFERENCES accounts(account_id) ON DELETE CASCADE
+);
+
+-- Transactions
+CREATE TABLE transactions (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    from_account INT,
+    to_account INT,
+    amount DECIMAL(12,2) NOT NULL,
+    description VARCHAR(255),
+    type ENUM('deposit','withdrawal','transfer') NOT NULL,
+    status ENUM('processing','success','failed') DEFAULT 'success',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (from_account) REFERENCES accounts(account_id) ON DELETE SET NULL,
+    FOREIGN KEY (to_account) REFERENCES accounts(account_id) ON DELETE SET NULL
+);
+
+-- Scheduled Transfers
+CREATE TABLE scheduled_transfers (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    from_account INT NOT NULL,
+    to_account INT NOT NULL,
+    amount DECIMAL(12,2) NOT NULL,
+    schedule_date TIMESTAMP NOT NULL,
+    status ENUM('pending','completed','failed') DEFAULT 'pending',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (from_account) REFERENCES accounts(account_id) ON DELETE CASCADE,
+    FOREIGN KEY (to_account) REFERENCES accounts(account_id) ON DELETE CASCADE
+);

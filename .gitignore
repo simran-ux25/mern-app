@@ -17,11 +17,8 @@ pnpm-debug.log*
 ##################################
 # Build outputs
 ##################################
-# Frontend
 frontend/dist/
 frontend/build/
-
-# Backend
 backend/dist/
 backend/build/
 
@@ -63,11 +60,20 @@ kubernetes/*secret*.yaml
 *.tar.gz
 *.zip
 
-# Specifically for your OTEL case
+##################################
+# OTEL binaries (VERY IMPORTANT)
+##################################
 backend/otel/
 
 ##################################
-# Database dumps
+# Database dumps ONLY (ignore dumps, not schema)
 ##################################
-*.sql
+*dump.sql
+*full_dump.sql
 *.dump
+
+##################################
+# Explicitly ALLOW schema for CI
+##################################
+!backend/schema.sql
+!backend/db/schema.sql
