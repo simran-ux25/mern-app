@@ -7,9 +7,11 @@ describe("CARDS MODULE", () => {
   let accountId;
   let cardId;
 
+  const uniqueEmail = `carduser_${Date.now()}@gmail.com`;
+
   const user = {
     name: "Card User",
-    email: "carduser@gmail.com",
+    email: uniqueEmail,
     password: "Strong@123",
     initialBalance: 2000,
   };

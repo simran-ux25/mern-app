@@ -1,4 +1,5 @@
 module.exports = {
   testEnvironment: "node",
-  setupFilesAfterEnv: ["<rootDir>/tests/setup.js"],
+  globalSetup: "<rootDir>/tests/jest.globalSetup.js",
+  globalTeardown: "<rootDir>/tests/jest.teardown.js",
 };

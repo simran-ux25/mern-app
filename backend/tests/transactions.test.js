@@ -12,10 +12,12 @@ describe("TRANSACTIONS MODULE", () => {
 
   const user = {
     name: "Txn User",
-    email: "txnuser@gmail.com",
+    email: `txnuser_${Date.now()}@gmail.com`,
     password: "Strong@123",
     initialBalance: 5000,
   };
+
+  const receiverEmail = `receiver_${Date.now()}@gmail.com`;
 
   const cardData = {
     card_number: "4111111111111111",
@@ -39,7 +41,7 @@ describe("TRANSACTIONS MODULE", () => {
       .post("/auth/register")
       .send({
         name: "Receiver",
-        email: "receiver@gmail.com",
+        email: receiverEmail,
         password: "Strong@123",
         initialBalance: 1000,
       });

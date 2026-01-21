@@ -6,9 +6,11 @@ describe("ACCOUNTS MODULE", () => {
   let userId;
   let accountId;
 
+  const uniqueEmail = `accountuser_${Date.now()}@gmail.com`;
+
   const user = {
     name: "Account User",
-    email: "accountuser@gmail.com",
+    email: uniqueEmail,
     password: "Strong@123",
     initialBalance: 500,
   };
@@ -101,11 +103,13 @@ describe("ACCOUNTS MODULE", () => {
     });
 
     it("rejects access to non-owned account", async () => {
+      const otherEmail = `otheruser_${Date.now()}@gmail.com`;
+
       const other = await request(app)
         .post("/auth/register")
         .send({
           name: "Other User",
-          email: "otheruser@gmail.com",
+          email: otherEmail,
           password: "Strong@123",
           initialBalance: 200,
         });

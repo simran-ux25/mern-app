@@ -2,9 +2,11 @@ const request = require("supertest");
 const app = require("../app");
 
 describe("AUTH MODULE", () => {
+  const uniqueEmail = `simtest_${Date.now()}@gmail.com`;
+
   const testUser = {
     name: "Sim Test",
-    email: "simtest@gmail.com",
+    email: uniqueEmail,
     password: "Strong@123",
     initialBalance: 1000,
   };
@@ -34,7 +36,7 @@ describe("AUTH MODULE", () => {
     it("rejects duplicate email registration", async () => {
       const res = await request(app)
         .post("/auth/register")
-        .send(testUser);
+        .send(testUser); // same email → duplicate
 
       expect(res.statusCode).toBe(409);
       expect(res.body.success).toBe(false);
@@ -45,7 +47,7 @@ describe("AUTH MODULE", () => {
         .post("/auth/register")
         .send({
           ...testUser,
-          email: "new@gmail.com",
+          email: `new_${Date.now()}@gmail.com`,
           password: "weak",
         });
 
@@ -57,7 +59,7 @@ describe("AUTH MODULE", () => {
         .post("/auth/register")
         .send({
           ...testUser,
-          email: "neg@gmail.com",
+          email: `neg_${Date.now()}@gmail.com`,
           initialBalance: -10,
         });
 
