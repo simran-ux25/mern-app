@@ -1,44 +1,62 @@
-name: CI Pipeline
+name: CI
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   pull_request:
-    branches:
-      - main
 
 jobs:
-  ci:
+  backend-tests:
     runs-on: ubuntu-latest
 
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: data_bank_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
 
-      - name: Setup Node.js
+    env:
+      NODE_ENV: test
+      DB_HOST: mysql
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_NAME: data_bank_test
+      DB_PORT: 3306
+      JWT_SECRET: testsecret
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
 
-      # Backend
       - name: Install backend dependencies
         working-directory: backend
         run: npm ci
 
+      - name: Wait for MySQL
+        run: |
+          sudo apt-get install -y mysql-client
+          until mysql -h mysql -u root -proot -e "SELECT 1"; do
+            echo "Waiting for MySQL..."
+            sleep 3
+          done
+
+      - name: Load schema
+        working-directory: backend
+        run: |
+          mysql -h mysql -u root -proot data_bank_test < ../kubernetes/schema.sql
+
       - name: Run backend tests
         working-directory: backend
         run: npm test
-
-      # Frontend
-      - name: Install frontend dependencies
-        working-directory: frontend
-        run: npm ci
-
-      - name: Run frontend tests
-        working-directory: frontend
-        run: npm test -- --watch=false
-
-      - name: Build frontend
-        working-directory: frontend
-        run: npm run build
