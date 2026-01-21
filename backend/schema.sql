@@ -44,32 +44,34 @@ CREATE TABLE IF NOT EXISTS cards (
 );
 
 
--- Transactions
 CREATE TABLE IF NOT EXISTS transactions (
     id INT AUTO_INCREMENT PRIMARY KEY,
     from_account INT,
     to_account INT,
     amount DECIMAL(12,2) NOT NULL,
-    description VARCHAR(255),
     type ENUM('deposit','withdrawal','transfer') NOT NULL,
+    _description VARCHAR(255),
+    card_id INT,
     status ENUM('processing','success','failed') DEFAULT 'success',
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (from_account) REFERENCES accounts(account_id) ON DELETE SET NULL,
     FOREIGN KEY (to_account) REFERENCES accounts(account_id) ON DELETE SET NULL
 );
 
--- Scheduled Transfers
+
 CREATE TABLE IF NOT EXISTS scheduled_transfers (
     id INT AUTO_INCREMENT PRIMARY KEY,
     from_account INT NOT NULL,
     to_account INT NOT NULL,
     amount DECIMAL(12,2) NOT NULL,
     schedule_date TIMESTAMP NOT NULL,
+    recurrence ENUM('none','daily','weekly','monthly') DEFAULT 'none',
     status ENUM('pending','completed','failed') DEFAULT 'pending',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (from_account) REFERENCES accounts(account_id) ON DELETE CASCADE,
     FOREIGN KEY (to_account) REFERENCES accounts(account_id) ON DELETE CASCADE
 );
+
 
 -- Re-enable foreign key checks
 SET FOREIGN_KEY_CHECKS = 1;
