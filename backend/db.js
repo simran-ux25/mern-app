@@ -20,7 +20,7 @@ const db = mysql.createPool({
     console.log("Connected to DB:", process.env.DB_NAME);
     conn.release();
   } catch (err) {
-    console.error('❌ MySQL pool connection failed:', err.message);
+    console.error('❌ MySQL pool connection failed', err.message);
   }
 })();
 
